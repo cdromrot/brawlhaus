@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Brawlhaus
+Comment=Self-hosted accountless matchmaking for Brawlback-Dolphin
+Exec=brawlhaus
+Icon=brawlhaus
+Categories=Game;Network;
+Keywords=dolphin;netplay;rollback;brawl;
+Terminal=false
+NoDisplay=false

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brawlhaus</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1211; color: #dde7e4; font: 14px/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 18px; margin: 0 0 2px; letter-spacing: .2px; }
+  .sub { color: #7d8f8a; font-size: 12px; margin-bottom: 18px; }
+  card, section { display: block; background: #101816; border: 1px solid #1f2c29; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: #9db6b0; margin: 0 0 10px; }
+  label { display: block; font-size: 12px; color: #8aa39d; margin: 10px 0 3px; }
+  input, select { width: 100%; background: #0d1513; color: #e6efec; border: 1px solid #273834; border-radius: 4px; padding: 8px 10px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid #35b39a; outline-offset: 0; }
+  button { background: #35b39a; color: #08211b; border: 0; border-radius: 4px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.sec { background: #17211f; color: #cfe3de; border: 1px solid #2c3f3a; font-weight: 500; }
+  button.mini { padding: 4px 10px; font-size: 12px; border-radius: 3px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; min-width: 140px; }
+  .code { font: 12px ui-monospace, monospace; background: #0d1513; border: 1px dashed #2c4a43; padding: 9px 10px; border-radius: 4px; word-break: break-all; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: #17211f; color: #9db6b0; border: 1px solid #2c3f3a; }
+  .pill.ok { background: #12332c; color: #51d6b6; border-color: #2c6a5b; }
+  .pill.warn { background: #3a2318; color: #ffb68e; border-color: #7a4630; }
+  .pill.err { background: #3a1717; color: #ff9c9c; border-color: #7a3030; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 6px 8px; border-top: 1px solid #1c2825; }
+  tr.you td { background: #10201c; }
+  details > summary { cursor: pointer; color: #9db6b0; font-size: 13px; }
+  #log { font: 11px ui-monospace, monospace; white-space: pre-wrap; min-height: 44px; max-height: 220px; overflow: auto; background:#0d1513; border:1px solid #1f2c29; padding: 8px 10px; border-radius: 4px; }
+  .muted { color: #7d8f8a; font-size: 12px; }
+  .hint { font-size: 11px; color: #6d7f7b; margin: 3px 0 0; line-height: 1.4; }
+  .err { color: #ff9c9c; font-size: 12px; }
+  a { color: #51d6b6; }
+  #overlay { position: fixed; inset: 0; background: rgba(4,8,7,.72); display: none; align-items: center; justify-content: center; z-index: 50; }
+  #browser { width: min(720px, 94vw); max-height: 84vh; background: #101816; border: 1px solid #2c3f3a; border-radius: 8px; display: flex; flex-direction: column; }
+  #browser header { padding: 10px 14px; border-bottom: 1px solid #1f2c29; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  #bPath { font: 11px ui-monospace, monospace; color: #8aa39d; padding: 6px 14px; border-bottom: 1px solid #1c2825; word-break: break-all; }
+  #bList { overflow: auto; flex: 1; min-height: 280px; }
+  #bList button { width: 100%; text-align: left; background: none; color: #dde7e4; border: 0; border-bottom: 1px solid #171f1d; border-radius: 0; padding: 7px 14px; font: 13px ui-monospace, monospace; font-weight: 400; }
+  #bList button:hover { background: #142019; }
+  #bList button[disabled] { opacity: .4; }
+  #browser footer { padding: 10px 14px; border-top: 1px solid #1f2c29; display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Brawlhaus</h1>
+  <div class="sub">Self-hosted matchmaking for Brawlback-Dolphin — no accounts. Host shares a join code; guests claim a seat; both launch the stock Brawlback-Dolphin with a generated ticket.</div>
+  <div class="hint">launcher version 1.5.0 (native Fyne window) — always confirm this number when trading builds (1.0.0 initial · 1.0.1 SD/parity fixes · 1.0.2 live log pane, per-match saves · 1.0.3 AppImage auto-extract against FUSE hangs · 1.2.0 app-window launch · 1.3.0 NATIVE GUI (Fyne) · 1.3.1 polished layout + auto public-IP · 1.3.2 masked fields + themed cards + status pill · 1.3.3 friendly rendezvous guide + footer fix · 1.3.4 Brawlback-client theme + collapsible log + Copy log · 1.3.5 Configure Dolphin button · 1.3.6 Detect my setup · 1.3.7 Detect in folder + stale-path repair · 1.3.8 SD image help · 1.3.9 Debug tab + ISO help · 1.4.0 Play tab checks · 1.4.1 onboarding + collapsed setup + folder-only detect · 1.4.2 setup row alignment · 1.5.0 audit fixes · 1.5.1 help dialogs width · 1.5.2 native file/folder pickers · 1.5.3 picker cancel fix · 1.6.0 renamed Brawlhaus + fists icon · 1.0.0 first public release · 1.1.0 rooms up to 4 players, Brawlhaus config dir)</div>
+
+  <section>
+    <h2>Rendezvous</h2>
+    <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
+      <button id="btnRvToggle">Start rendezvous</button>
+      <span id="rvState" class="pill off">stopped</span>
+      <button class="sec" id="btnCleanup" style="flex:0">Stop stray instances</button>
+      <span id="cleanupOut" class="hint" style="margin:0"></span>
+    </div>
+    <div class="hint" id="rvHint">Runs the lobby + hole-punching server on this machine (port 7331). Friends reaching it need one port-forward: TCP and UDP 7331 to this computer.</div>
+    <details id="rvLogBox" style="margin-top:8px;display:none">
+      <summary>Rendezvous log</summary>
+      <pre id="rvLog" class="muted" style="white-space:pre-wrap;max-height:200px;overflow:auto;font-size:12px"></pre>
+    </details>
+  </section>
+  <section>
+    <h2>Match</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label style="flex:0;margin:0">Game:</label>
+      <select id="gameSwitch" style="max-width:220px"></select>
+      <span class="hint">switch between matches</span>
+    </div>
+    <div class="row">
+      <button id="btnHost">Host a room</button>
+      <button id="btnLaunch" disabled>Launch Dolphin</button>
+      <button id="btnCancel" class="sec">Cancel</button>
+      <button id="btnReset" class="sec">Leave room</button>
+    </div>
+    <div id="joinBox" style="margin-top:12px">
+      <div class="row">
+        <input id="code" placeholder="bbl1-… join code from your opponent" spellcheck="false">
+        <button id="btnJoin" style="flex:0" class="sec">Join</button>
+      </div>
+    </div>
+    <div id="codeBox" style="display:none;margin-top:12px">
+      <label>Share this join code</label>
+      <div class="code" id="joinCode"></div>
+      <div style="margin-top:8px"><button class="sec" id="btnCopy">Copy code</button></div>
+    </div>
+    <div id="matchInfo" style="margin-top:12px"></div>
+    <div id="warn" style="margin-top:8px"></div>
+  </section>
+
+  <section>
+    <h2>Status</h2>
+    <div id="phase" class="pill">idle</div>
+    <div id="blocker" class="muted" style="margin-top:8px"></div>
+    <pre id="log" style="margin-top:10px">—</pre>
+    <details id="dolphinLogBox" style="margin-top:8px;display:none">
+      <summary>Dolphin log (netplay sync detail)</summary>
+      <pre id="dolphinLogPane" class="muted" style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px"></pre>
+    </details>
+  </section>
+
+  <details id="settingsBox">
+    <summary>⚙ Settings <span id="cfgBadge" class="pill">…</span></summary>
+    <div class="row" style="margin:12px 0 4px">
+      <button id="btnDetect">✨ Auto-detect my setup (start here)</button>
+      <button id="btnSave" class="sec">Save settings</button>
+    </div>
+    <div class="hint" style="margin-bottom:10px">Auto-detect finds your Brawlback client, its game configs, the SD image and your Brawl disc. Check the results below, fix anything flagged, then Save.</div>
+    <div id="detectOut"></div>
+    <div id="settings">loading…</div>
+  </details>
+</div>
+
+<div id="overlay">
+  <div id="browser">
+    <header><span id="bTitle">Choose…</span><button class="sec mini" id="bClose">✕ close</button></header>
+    <div id="bPath"></div>
+    <div id="bList"></div>
+    <footer>
+      <button class="sec mini" id="bUp">⇧ up</button>
+      <button class="sec mini" id="bHome">⌂ home</button>
+      <button class="sec mini" id="bHidden">◌ hidden files</button>
+      <div style="flex:1"></div>
+      <button id="bSelect" style="display:none">Use this folder</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let cfg = null, view = null;
+
+async function j(method, url, body) {
+  const r = await fetch(url, {method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  const t = await r.text();
+  const d = t ? JSON.parse(t) : {};
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+const HELP = {
+  dolphin_path: "The Dolphin the Brawlback client uses. Inside your Brawlback folder: Dolphin/Dolphin.AppImage (Linux) or Dolphin/Dolphin.exe (Windows).",
+  dolphin_user_dir: "Optional. Your Dolphin profile — saves, controllers (the client's is Dolphin/User). Leave empty to use Dolphin's own location.",
+  player_name: "The name the other player sees in the lobby.",
+  rend: "Any machine both players can reach: this PC, a friend's box, or a small VPS. It only helps you find each other — game data stays peer-to-peer.",
+  backend: "Dolphin renderer. Vulkan is safe everywhere; D3D is the usual pick on Windows.",
+  aspect: "5 stretches to the window. Leave as is.",
+  intres: "1 = native resolution. Rollback feels better than pixels — leave it.",
+  delay: "How much stability padding the link gets. normal fits most; lower only if both sides are very fast.",
+  game: "Display name only.",
+  game_id: "Match your game config; for vBrawl it's the launcher's settings id — auto-filled by detection.",
+  game_revision: "Keep 0 for the packaged launchers.",
+  game_platform: "2 = Wii. Don't change for Brawl mods.",
+  frame_boundary: "Advanced rollback timing from your game config (vBrawl wants 1). Blank = client default.",
+  game_path: "The file Dolphin actually boots. For vBrawl/Project+ that's the Netplay Launcher .dol the client ships (Dolphin/User/Launcher).",
+  brawl_iso_path: "The genuine Super Smash Bros. Brawl disc dump the mod runs on — any US/EU/JP/KR region. Both players must use the same one.",
+  project_plus_sd_path: "Project+ only: the SD image for Project+.",
+  sd_card_path: "Your SD card image with the mod files (sd.raw). Must be identical on both PCs.",
+  gecko_codes_path: "The mod's codes.ini — lives in the client's GameConfigs folder. Auto-filled by detection.",
+  wii_nand_path: "The mod save folder (nand). Keeps netplay saves separate from your offline save. Auto-filled by detection."
+};
+
+function sdHint() {
+  const key = (cfg.active_preset || "").toLowerCase();
+  if (key.includes("project"))
+    return "The netplay-ready Project+ SD image (from the official Project+ download at projectplusgame.com, or copied from a friend who plays P+). Both players must use the identical SD.";
+  return "The SD image with this game's mod files — for vBrawl that's vBrawl_V4.raw from your client's 'clean sd' folder. Both players must use the identical SD.";
+}
+
+function field(label, key, kind, hint) {
+  return `<label>${label}</label>
+    <div class="row"><input id="s_${key}" value="${(cfg[key] ?? "").toString().replace(/"/g,'&quot;')}">
+    ${kind ? `<button class="sec mini browse" style="flex:0" data-target="s_${key}" data-kind="${kind}">Browse…</button>` : ""}</div>
+    ${hint ? `<div class="hint">${hint}</div>` : ""}`;
+}
+function presetField(label, key, kind, hint) {
+  const p = cfg.presets[cfg.active_preset] || {};
+  return `<label>${label}</label>
+    <div class="row"><input id="p_${key}" value="${(p[key] ?? "").toString().replace(/"/g,'&quot;')}">
+    ${kind ? `<button class="sec mini browse" style="flex:0" data-target="p_${key}" data-kind="${kind}">Browse…</button>` : ""}</div>
+    ${hint ? `<div class="hint">${hint}</div>` : ""}`;
+}
+
+async function renderSettings() {
+  cfg = await j("GET", "/api/config");
+  const presets = Object.keys(cfg.presets).map(k =>
+    `<option value="${k}" ${k === cfg.active_preset ? "selected":""}>${k}</option>`).join("");
+  $("settings").innerHTML = `
+    ${field("Player name", "player_name", null, HELP.player_name)}
+    <label>Rendezvous server (for hosting) :port</label>
+    <div class="row"><input id="s_server" placeholder="this PC, an internal IP or a hostname" value="${cfg.rendezvous_server}"><input id="s_port" value="${cfg.rendezvous_port}" style="max-width:110px"></div>
+    <div class="hint">${HELP.rend}</div>
+    ${field("Brawlback-Dolphin executable", "dolphin_path", "file", HELP.dolphin_path)}
+    ${field("Dolphin user directory (optional — Dolphin/User)", "dolphin_user_dir", "dir", HELP.dolphin_user_dir)}
+    ${field("Video backend", "backend", null, HELP.backend)}
+    <div class="row">
+      <div><label>Aspect ratio (0-5)</label><input id="s_aspect" type="number" value="${cfg.aspect_ratio}"><div class="hint">${HELP.aspect}</div></div>
+      <div><label>Internal resolution (1-12)</label><input id="s_intres" type="number" value="${cfg.internal_resolution}"><div class="hint">${HELP.intres}</div></div>
+      <div><label>Input delay mode</label><select id="s_delay">${["safe","normal","aggressive"].map(v=>`<option ${v===cfg.input_delay_mode?"selected":""}>${v}</option>`).join("")}</select><div class="hint">${HELP.delay}</div></div>
+      <div><label>Game preset</label><select id="s_preset">${presets}</select><div class="hint">Auto-detect picks and fills this.</div></div>
+    </div>
+    <label>Active preset game fields</label>
+    <div class="row">${presetField("Game name", "game", null, HELP.game)}
+    ${presetField("Game ID", "game_id", null, HELP.game_id)}</div>
+    <div class="row">${presetField("Game revision", "game_revision", null, HELP.game_revision)}
+    ${presetField("Game platform", "game_platform", null, HELP.game_platform)}
+    ${presetField("Frame boundary (0-5, blank = 5)", "frame_boundary", null, HELP.frame_boundary)}</div>
+    ${presetField("Game file (ISO / RVZ / launcher)", "game_path", "file", HELP.game_path)}
+    ${presetField("Brawl base ISO", "brawl_iso_path", "file", HELP.brawl_iso_path)}
+    ${presetField("SD image for this game", "sd_path", "file", sdHint())}
+    ${presetField("Gecko codes.ini", "gecko_codes_path", "file", HELP.gecko_codes_path)}
+    ${presetField("Wii NAND dir (mod save)", "wii_nand_path", "dir", HELP.wii_nand_path)}`;
+  document.querySelectorAll(".browse").forEach(b =>
+    b.addEventListener("click", () => openBrowser(b.dataset.target, b.dataset.kind)));
+}
+
+$("btnSave").addEventListener("click", async () => {
+  try {
+    const g = k => $("s_"+k).value, p = k => $("p_"+k).value;
+    cfg.player_name = g("player_name");
+    cfg.rendezvous_server = $("s_server").value.trim();
+    cfg.rendezvous_port = $("s_port").value.trim() || "7331";
+    cfg.dolphin_path = g("dolphin_path");
+    cfg.dolphin_user_dir = $("s_dolphin_user_dir") ? $("s_dolphin_user_dir").value.trim() : "";
+    cfg.video_backend = g("backend");
+    cfg.aspect_ratio = Number(g("aspect")) || 5;
+    cfg.internal_resolution = Number(g("intres")) || 1;
+    cfg.input_delay_mode = $("s_delay").value;
+    cfg.active_preset = $("s_preset").value;
+    const fbRaw = $("p_frame_boundary").value.trim();
+    const key = cfg.active_preset;
+    cfg.presets[key] = Object.assign({}, cfg.presets[key], {
+      game: p("game"), game_id: p("game_id"),
+      game_revision: Number(p("game_revision")) || 0,
+      game_platform: Number(p("game_platform")) || 2,
+      frame_boundary: fbRaw === "" ? null : (Number(fbRaw) || null),
+      game_path: p("game_path"), brawl_iso_path: p("brawl_iso_path"),
+      sd_path: p("sd_path"),
+      gecko_codes_path: p("gecko_codes_path"), wii_nand_path: p("wii_nand_path"),
+      sd_card_path: "", project_plus_sd_path: ""});
+    cfg = await j("PUT", "/api/config", cfg);
+    renderPhase("settings saved ✓");
+    renderCfgBadge();
+  } catch (e) { renderPhase("save: " + e.message); }
+});
+
+// ---- auto-detect ------------------------------------------------------------
+$("btnDetect").addEventListener("click", async () => {
+  $("detectOut").innerHTML = `<span class="muted">scanning your folders…</span>`;
+  try {
+    const d = await j("GET", "/api/fs/detect");
+    applyDetect(d);
+  } catch (e) {
+    $("detectOut").innerHTML = `<span class="err">detection failed: ${e.message}</span>`;
+  }
+});
+
+function applyDetect(d) {
+  const chips = [];
+  const dl = (d.dolphin || [])[0];
+  if (dl) {
+    cfg.dolphin_path = dl.path;
+    chips.push(`<span class="pill ok">Dolphin found: ${short(dl.path)}</span>`);
+  } else {
+    chips.push(`<span class="pill warn">No Brawlback-Dolphin found — Browse for Dolphin/Dolphin.AppImage (or .exe) inside your client folder. <a href="https://github.com/Brawlback-Team/Brawlback-client" target="_blank">What's this?</a></span>`);
+  }
+  const slug = n => (n || "game").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "game";
+  const configs = d.configs || [];
+  let activeKey = null;
+  for (const c of configs) {
+    const key = c.dir.toLowerCase().includes("vbrawl") ? "brawl-mod"
+              : c.dir.toLowerCase().includes("project") ? "project-plus"
+              : slug(c.name);
+    if (activeKey === null) activeKey = key;
+    if (!cfg.presets[key]) cfg.presets[key] = {};
+    const p = cfg.presets[key];
+    if (p.game && p.game !== "Game") { /* keep */ } else { p.game = c.name; }
+    p.game_id = c.game_id;
+    p.game_revision = c.revision;
+    p.game_platform = 2;
+    p.frame_boundary = c.frame_boundary;
+    p.gecko_codes_path = c.gecko_path || "";
+    p.wii_nand_path = c.nand_path || "";
+    if (c.launcher_path) p.game_path = c.launcher_path;
+    // Single SD field: prefer exact-name match, else first candidate.
+    if ((c.sd_candidates || []).length) p.sd_path = c.sd_candidates[0];
+    chips.push(`<span class="pill ok">Game config: ${c.name}</span>`);
+    if ((c.sd_candidates || []).length > 1)
+      chips.push(`<span class="pill warn">${c.sd_candidates.length} SD images found; picked ${short(c.sd_candidates[0])} — Browse if wrong.</span>`);
+    if (c.sd_user_file && !(c.sd_candidates || []).length)
+      chips.push(`<span class="pill warn">${c.name}: ${c.sd_user_file} not found — get the netplay-ready SD (projectplusgame.com) or copy one from a friend, then Browse to it below.</span>`);
+  }
+  if (activeKey) cfg.active_preset = activeKey;
+  const disc = (d.discs || [])[0];
+  Object.values(cfg.presets).forEach(p => {
+    if (disc && !p.brawl_iso_path) p.brawl_iso_path = disc.path;
+  });
+  if (disc) chips.push(`<span class="pill ok">Brawl disc: ${short(disc.path)}</span>`);
+  else chips.push(`<span class="pill warn">Brawl disc not found — Browse for the Super Smash Bros. Brawl ISO/RVZ (any region).</span>`);
+  const missing = configs.flatMap(c => c.missing || []).filter(Boolean);
+  return renderSettings().then(() => {
+    $("detectOut").innerHTML = chips.join(" ") +
+      (missing.length ? `<div class="hint" style="margin-top:8px">Still to check on this PC: ${missing.join(" · ")}</div>` : "");
+    renderCfgBadge();
+  });
+}
+function short(p) { p = p.replace(/\\/g, "/"); return p.length > 48 ? "…" + p.slice(-46) : p; }
+
+// ---- file browser -----------------------------------------------------------
+const browser = { kind: "file", target: null, path: "", hidden: false, dirPicked: "" };
+function openBrowser(target, kind) {
+  browser.kind = kind; browser.target = target; browser.dirPicked = "";
+  $("bTitle").textContent = kind === "file" ? "Choose a file" : "Choose a folder";
+  $("bSelect").textContent = kind === "file" ? "Use this file" : "Use this folder";
+  $("overlay").style.display = "flex";
+  ls(browser.path || "");
+}
+async function ls(path) {
+  try {
+    const d = await j("GET", "/api/fs/list?path=" + encodeURIComponent(path || "") + (browser.hidden ? "&hidden=1" : ""));
+    browser.path = d.path;
+    $("bPath").textContent = d.path;
+    const rows = d.entries.map(e =>
+      `<button data-p="${e.path.replace(/"/g,'&quot;')}" data-dir="${e.is_dir}" ${(!e.is_dir && browser.kind === "dir") ? "disabled":""}>&nbsp;${e.is_dir ? "▣" : "▢"}&nbsp; ${e.name}${e.is_dir ? "/" : ""}</button>`).join("");
+    $("bList").innerHTML = rows;
+  } catch (e) {
+    $("bList").innerHTML = `<div class="err" style="padding:12px">${e}</div>`;
+  }
+}
+function choose(path) {
+  const input = document.getElementById(browser.target);
+  if (input) input.value = path;
+  $("overlay").style.display = "none";
+}
+$("bList").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.dir === "true") { browser.dirPicked = b.dataset.p; ls(b.dataset.p); }
+  else if (browser.kind === "file") choose(b.dataset.p);
+});
+$("bUp").addEventListener("click", () => {
+  const cur = $("bPath").textContent || "";
+  const parent = cur.replace(/[^/\\]+[\\/]?$/, "");
+  ls(parent === cur ? "" : parent);
+});
+$("bHome").addEventListener("click", () => ls(""));
+$("bHidden").addEventListener("click", () => { browser.hidden = !browser.hidden; browser.hidden ? $("bHidden").classList.remove("sec") : $("bHidden").classList.add("sec"); ls(browser.path); });
+$("bClose").addEventListener("click", () => { $("overlay").style.display = "none"; });
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) $("overlay").style.display = "none"; });
+$("bSelect").addEventListener("click", () => choose(browser.dirPicked || browser.path));
+
+const phasePill = v => v === "running" ? "ok" : v === "failed" ? "err" : "idle";
+
+function renderCfgBadge() {
+  if (!cfg) return;
+  const filled = !!(cfg.dolphin_path && Object.values(cfg.presets || {}).some(x => x && x.game_path));
+  $("cfgBadge").className = "pill " + (filled ? "ok" : "warn");
+  $("cfgBadge").textContent = filled ? "configured" : "needs setup";
+}
+
+function renderGameSwitch() {
+  if (!cfg) return;
+  const sel = $("gameSwitch");
+  sel.innerHTML = Object.keys(cfg.presets).map(k =>
+    `<option value="${k}" ${k === cfg.active_preset ? "selected":""}>${cfg.presets[k].game || k}</option>`).join("");
+}
+$("gameSwitch").addEventListener("change", async () => {
+  if (view && view.phase !== "idle") {
+    renderPhase("leave the room before switching games");
+    $("gameSwitch").value = cfg.active_preset; return;
+  }
+  cfg.active_preset = $("gameSwitch").value;
+  cfg = await j("PUT", "/api/config", cfg);
+  renderGameSwitch(); renderCfgBadge(); renderSettings();
+});
+
+async function poll() {
+  try { view = await j("GET", "/api/match"); renderMatch(); } catch (e) { renderPhase(String(e)); }
+}
+function renderMatch() {
+  const v = view;
+  $("phase").className = "pill " + phasePill(v.phase);
+  $("phase").textContent = v.phase + (v.role ? " · " + v.role + " · seat " + (v.seat || "-") : "");
+  $("blocker").textContent = v.launch_blocker || "";
+  $("log").textContent = v.status_lines || "—";
+  if (v.dolphin_log_tail) {
+    $("dolphinLogBox").style.display = "block";
+    $("dolphinLogPane").textContent = v.dolphin_log_tail.split("\n").slice(-10).join("\n");
+  } else {
+    $("dolphinLogBox").style.display = "none";
+  }
+  if (v.join_code) {
+    $("codeBox").style.display = "block";
+    $("joinCode").textContent = v.join_code;
+  } else if (v.phase === "idle") {
+    $("codeBox").style.display = "none";
+  }
+  let html = "";
+  if (v.players && v.players.length) {
+    html += "<table>" + v.players.map(x =>
+      `<tr class="${x.player_id === v.player_id ? "you":""}"><td>Seat ${x.seat}</td><td>${x.display_name}</td><td class="muted">${x.controller_type}</td></tr>`).join("") + "</table>";
+    const full = v.players.length >= 2;
+    html += ` <span class="pill ${full ? "ok":"warn"}" style="margin-top:8px">${full ? "roster complete" : "waiting for opponent"}</span>`;
+  }
+  $("matchInfo").innerHTML = html;
+  $("warn").innerHTML = v.asset_warning ? `<span class="pill err">${v.asset_warning}</span>` : "";
+  $("btnLaunch").disabled = !v.can_launch;
+  $("btnLaunch").textContent = v.phase === "running" ? "Dolphin running…" : "Launch Dolphin";
+}
+function renderPhase(msg) { $("blocker").textContent = msg; }
+
+$("btnHost").addEventListener("click", async () => {
+  try { const r = await j("POST", "/api/host"); $("codeBox").style.display = "block"; $("joinCode").textContent = r.join_code; await poll(); }
+  catch (e) { renderPhase("host: " + e.message); }
+});
+$("btnJoin").addEventListener("click", async () => {
+  try { await j("POST", "/api/join", {code: $("code").value.trim()}); await poll(); }
+  catch (e) { renderPhase("join: " + e.message); }
+});
+$("btnLaunch").addEventListener("click", async () => {
+  try { await j("POST", "/api/launch"); } catch (e) { renderPhase("launch: " + e.message); }
+});
+$("btnCancel").addEventListener("click", async () => {
+  try { await j("POST", "/api/cancel"); } catch (e) { renderPhase("cancel: " + e.message); }
+});
+$("btnReset").addEventListener("click", async () => {
+  try { await j("POST", "/api/reset"); $("codeBox").style.display = "none"; await poll(); }
+  catch (e) { renderPhase("reset: " + e.message); }
+});
+$("btnCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(view.join_code); $("btnCopy").textContent = "Copied!"; setTimeout(()=>$("btnCopy").textContent="Copy code", 1200); } catch (e) {}
+});
+
+renderSettings().then(async () => {
+  renderCfgBadge(); renderGameSwitch();
+  // first-run: run detection automatically once so setup is one click away
+  if (view === null && !cfg.dolphin_path && Object.values(cfg.presets || {}).every(x => !x || !x.game_path)) {
+    $("btnDetect").click();
+  }
+});
+poll();
+pollRendezvous();
+setInterval(poll, 2000);
+setInterval(pollRendezvous, 2500);
+
+let rvState = null;
+let lanIP = "";
+async function pollRendezvous() {
+  try { rvState = await j("GET", "/api/rendezvous"); renderRendezvous(); } catch (e) {}
+}
+function renderRendezvous() {
+  if (!rvState) return;
+  const el = $("rvState");
+  const on = !!rvState.running;
+  el.className = "pill " + (on ? "ok" : "off");
+  el.textContent = on ? (rvState.managed ? "running (ours)" : "running (external)") : "stopped";
+  $("btnRvToggle").textContent = on ? "Stop rendezvous" : "Start rendezvous";
+  lanIP = rvState.lan_ip || "";
+  const tail = rvState.detail ? " — " + rvState.detail : "";
+  $("rvHint").innerHTML = "Port 7331 · detected LAN IP: <b>" + (lanIP || "n/a") + "</b> · forward TCP + UDP 7331 to this machine for internet play" + tail;
+}
+$("btnRvToggle").addEventListener("click", async () => {
+  const on = rvState && rvState.running;
+  const action = on ? (confirm("Stop the rendezvous server on this machine? (Stray launchers/dolphins are left alone.)") ? "stop" : null) : "start";
+  if (!action) return;
+  const body = action === "stop" ? {force: false} : null;
+  const res = await j("POST", "/api/rendezvous/" + action, body);
+  rvState = res; renderRendezvous();
+  if (res && (res.managed || res.running)) setTimeout(pollRendezvous, 600);
+});
+$("btnCleanup").addEventListener("click", async () => {
+  if (!confirm("Close every stray Brawlhaus launcher + Dolphin window on this machine (except this launcher)?")) return;
+  $("cleanupOut").textContent = "closing…";
+  try {
+    const res = await j("POST", "/api/cleanup-instances", {});
+    const n = (res && res.killed || []).length;
+    $("cleanupOut").textContent = n ? ("closed " + n + " instance(s)") : "no strays found";
+  } catch (e) { $("cleanupOut").textContent = String(e); }
+});
+setInterval(pollRendezvous, 2500);
+
+</script>
+</body>
+</html>

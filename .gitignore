@@ -1,0 +1,19 @@
+# build outputs (rebuilt per release)
+build/bin/
+build/appdir/usr/bin/
+build/nsis/*.exe
+build/portable/
+/BrawlbackLite-*.AppImage
+/brawlback-lite-*.exe
+/brawlback-lite-*.tar.gz
+# stale binaries flagged by audit (rebuild via build/ scripts; keep sources)
+/launcher
+build/validator/verify_ticket
+build/dolphin-fresh/
+
+# release artifacts (any product name)
+/*.AppImage
+/*.exe
+/*.tar.gz
+/SHA256SUMS
+

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111815"/>
+      <stop offset="1" stop-color="#070908"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#55e8a8"/>
+      <stop offset="1" stop-color="#2fb87a"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8a7a"/>
+      <stop offset="1" stop-color="#d94f4f"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="492" height="492" rx="96" fill="url(#bg)" stroke="#26322d" stroke-width="10"/>
+  <!-- left glove (mint), punching right -->
+  <g transform="rotate(-14 150 300)">
+    <rect x="28" y="292" width="104" height="104" rx="26" fill="#1f8a5c"/>
+    <rect x="52" y="276" width="44" height="136" rx="18" fill="#22a06b"/>
+    <rect x="104" y="200" width="192" height="184" rx="72" fill="url(#mint)"/>
+    <ellipse cx="152" cy="212" rx="52" ry="34" fill="url(#mint)"/>
+    <rect x="196" y="238" width="88" height="14" rx="7" fill="#1f8a5c" opacity="0.75"/>
+    <rect x="186" y="280" width="98" height="14" rx="7" fill="#1f8a5c" opacity="0.75"/>
+  </g>
+  <!-- right glove (coral), punching left -->
+  <g transform="translate(512 0) scale(-1 1) rotate(-14 150 300)">
+    <rect x="28" y="292" width="104" height="104" rx="26" fill="#a83a3a"/>
+    <rect x="52" y="276" width="44" height="136" rx="18" fill="#c24646"/>
+    <rect x="104" y="200" width="192" height="184" rx="72" fill="url(#coral)"/>
+    <ellipse cx="152" cy="212" rx="52" ry="34" fill="url(#coral)"/>
+    <rect x="196" y="238" width="88" height="14" rx="7" fill="#a83a3a" opacity="0.75"/>
+    <rect x="186" y="280" width="98" height="14" rx="7" fill="#a83a3a" opacity="0.75"/>
+  </g>
+  <!-- impact burst -->
+  <g transform="translate(256 226) scale(0.86)">
+    <polygon points="0,-118 26,-40 96,-86 52,-14 128,0 52,14 96,86 26,40 0,118 -26,40 -96,86 -52,14 -128,0 -52,-14 -96,-86 -26,-40" fill="#ffd166"/>
+    <polygon points="0,-70 16,-24 58,-50 30,-8 76,0 30,8 58,50 16,24 0,70 -16,24 -58,50 -30,8 -76,0 -30,-8 -58,-50 -16,-24" fill="#fff3c4"/>
+  </g>
+</svg>
